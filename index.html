@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGI 造物 · 用户端内测</title>
+  <style>
+    :root { --bg:#0b1020; --card:#fff; --muted:#667085; --line:#e7eaf0; --brand:#2457ff; --warn:#9a5b00; --warnbg:#fff5e6; --ok:#067647; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:linear-gradient(180deg,#eef3ff 0,#f7f9fc 240px); color:#172033; font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 56px; }
+    .hero { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:18px; }
+    h1 { margin:0 0 8px; font-size:28px; letter-spacing:.2px; }
+    .sub { color:#4b5565; margin:0; max-width:720px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; border:1px solid #d8e0ff; background:#eef3ff; color:#2447c6; border-radius:999px; padding:4px 10px; font-size:12px; white-space:nowrap; }
+    .warnbar { background:var(--warnbg); border:1px solid #ffd591; color:var(--warn); border-radius:12px; padding:10px 12px; margin:14px 0; font-size:13px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(16,24,40,.06); padding:18px; margin:14px 0; }
+    label { display:block; font-weight:700; margin-bottom:8px; }
+    textarea { width:100%; min-height:112px; resize:vertical; border:1px solid #cfd6e4; border-radius:12px; padding:12px 13px; font:inherit; outline:none; }
+    textarea:focus { border-color:var(--brand); box-shadow:0 0 0 3px rgba(36,87,255,.12); }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; }
+    .cats { display:flex; flex-wrap:wrap; gap:8px; }
+    .cat { border:1px solid #d4dae6; background:#fff; border-radius:999px; padding:7px 12px; cursor:pointer; font-size:13px; }
+    .cat input { margin-right:5px; }
+    button.primary { border:0; background:var(--brand); color:#fff; border-radius:11px; padding:11px 18px; font-weight:700; cursor:pointer; }
+    button.primary:disabled { opacity:.55; cursor:wait; }
+    .examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .example { border:0; background:#f1f4fb; color:#344054; border-radius:999px; padding:6px 10px; font-size:12px; cursor:pointer; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px; }
+    .pill { background:#f2f4f7; border-radius:8px; padding:3px 8px; font-size:12px; color:#475467; }
+    .pill.ok { background:#e7f8ef; color:var(--ok); }
+    h2 { font-size:18px; margin:18px 0 10px; }
+    table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:10px; }
+    th,td { text-align:left; vertical-align:top; border-bottom:1px solid #edf0f5; padding:9px 8px; font-size:13px; }
+    th { background:#f8fafc; color:#667085; font-weight:700; }
+    .muted { color:var(--muted); }
+    .files a { display:inline-block; margin:0 10px 8px 0; color:var(--brand); text-decoration:none; font-weight:700; font-size:13px; }
+    .sha { display:block; color:#98a2b3; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; margin:-4px 0 10px; word-break:break-all; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:760px){ .grid2{grid-template-columns:1fr;} .hero{display:block;} .badge{margin-bottom:10px;} }
+    .hidden { display:none; }
+    .error { border-color:#fda29b; background:#fef3f2; color:#b42318; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>一句话造物</h1>
+      <p class="sub">描述你想做的硬件、软件或生物质控产品，生成产品定义、候选 BOM、软件模块、验证清单和可下载数字文件。</p>
+    </div>
+    <span class="badge">公网体验版 · 合成样例</span>
+  </div>
+
+  <div class="warnbar">
+    本页为公开静态体验版：结果来自浏览器内置合成模板，未连接常驻后端、真实模型、供应商报价或制造系统。
+    BOM、价格、认证、临床和生产结论均需人工与有资质方验证；不提供危险生物、伤害、入侵或规避检测步骤。
+  </div>
+
+  <div class="card">
+    <label for="idea">你想造什么？</label>
+    <textarea id="idea" placeholder="例如：做一套小型实验室温湿度监测与质控系统，包含采集硬件、小程序、记录 API 和复核流程。"></textarea>
+    <div class="examples">
+      <button class="example" data-text="做一个实验室温度记录器硬件原型，包含传感器、主控、供电、BOM 和校准测试清单。">硬件示例</button>
+      <button class="example" data-text="生成温度记录 API、管理后台和最小软件模块，包含权限、审计和测试点。">软件示例</button>
+      <button class="example" data-text="设计实验室质控记录与复核产品，用于样本处理流程的质量追踪和负责人签核。">生物质控示例</button>
+      <button class="example" data-text="做一套小型实验室温湿度监测与质控系统：硬件采集器、记录 API/小程序、校准和质量复核清单。">三线混合示例</button>
+    </div>
+    <div class="row">
+      <div class="cats">
+        <label class="cat"><input type="radio" name="kind" value="auto" checked />自动判断</label>
+        <label class="cat"><input type="radio" name="kind" value="hardware" />硬件</label>
+        <label class="cat"><input type="radio" name="kind" value="software" />软件</label>
+        <label class="cat"><input type="radio" name="kind" value="biological" />生物质控</label>
+        <label class="cat"><input type="radio" name="kind" value="mixed" />混合</label>
+      </div>
+      <button id="generate" class="primary">生成造物方案</button>
+    </div>
+  </div>
+
+  <div id="result" class="hidden"></div>
+</div>
+
+<script src="./user-fixtures.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const fixtures=window.__AGI_USER_FIXTURES__||{};
+  function esc(v){
+    return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function list(items,columns,empty){
+    if(!Array.isArray(items)||!items.length) return '<p class="muted">'+esc(empty||"暂无")+'</p>';
+    return '<table><thead><tr>'+columns.map(c=>'<th>'+esc(c.label)+'</th>').join("")+'</tr></thead><tbody>'+
+      items.map(x=>'<tr>'+columns.map(c=>{
+        let v=c.get?c.get(x):x[c.key];
+        if(Array.isArray(v)) v=v.join("、");
+        if(v&&typeof v==="object") v=JSON.stringify(v);
+        return '<td>'+esc(v??"-")+'</td>';
+      }).join("")+'</tr>').join("")+'</tbody></table>';
+  }
+  function detect(text){
+    if(/硬件|传感器|主控|PCB|BOM|电路|设备|采集器/.test(text)&&/软件|API|小程序|后台|APP/.test(text)) return "mixed";
+    if(/质控|生物|实验|样本|病原|医疗|临床/.test(text)) return "biological";
+    if(/API|软件|小程序|后台|系统|算法|数据库/.test(text)) return "software";
+    if(/硬件|传感器|主控|PCB|BOM|电路|结构/.test(text)) return "hardware";
+    return "mixed";
+  }
+  function blocked(text){
+    return /毒素|病原增强|炸弹|毒品|入侵系统|窃取密码|绕过审计|污染规避/.test(text);
+  }
+  function renderError(msg){
+    $("result").className="card error";
+    $("result").innerHTML="<h2>已拦截或无法生成</h2><p>"+esc(msg)+"</p>";
+  }
+  function render(key,input){
+    const data=fixtures[key];
+    if(!data) throw new Error("缺少样例数据："+key);
+    const p=data.package;
+    p.input_text=input;
+    const flags=p.category_flags||{};
+    const flagText=Object.entries(flags).filter(([,v])=>v).map(([k])=>({biological:"生物质控",hardware:"硬件",software:"软件"}[k]||k)).join("、");
+    const files=(data.artifacts||[]).map(a=>`
+      <div>
+        <a href="${esc(a.download_url)}" download="${esc(a.filename)}">下载 ${esc(a.filename)}</a>
+        <span class="muted">${esc(a.media_type||"")} · ${esc(a.size_bytes||0)} B</span>
+        <span class="sha">SHA256 ${esc(a.sha256)}</span>
+      </div>`).join("");
+    $("result").className="";
+    $("result").innerHTML=`
+      <div class="card">
+        <div class="meta">
+          <span class="pill ok">${esc(p.status||"template_generated")}</span>
+          <span class="pill">${esc(p.generation_mode||"template")}</span>
+          <span class="pill">分类：${esc(flagText)}</span>
+          <span class="pill">${esc(p.trace_id||"")}</span>
+        </div>
+        <h2 style="margin-top:4px">${esc((p.summary||{}).one_sentence_value||data.reply_text)}</h2>
+        <p class="muted">${esc((p.summary||{}).target_user||"目标用户待确认")}</p>
+        <div class="grid2">
+          <div><b>MVP 范围</b><p>${((p.summary||{}).mvp_scope||[]).map(esc).join("<br>")||"-"}</p></div>
+          <div><b>暂不包含</b><p>${((p.summary||{}).out_of_scope||[]).map(esc).join("<br>")||"-"}</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>可下载产物</h2>
+        <div class="files">${files}</div>
+      </div>
+      <div class="card">
+        <h2>交付物</h2>
+        ${list(p.deliverables,[{label:"类型",key:"type"},{label:"名称",key:"name"},{label:"说明",key:"description"},{label:"状态",key:"status"}])}
+      </div>
+      ${flags.hardware?`<div class="card"><h2>候选 BOM（未询价/未验供）</h2>${list((p.hardware_plan||{}).bom,[{label:"物料",key:"name"},{label:"规格",key:"specification"},{label:"数量",key:"quantity"},{label:"价格状态",key:"price_status"},{label:"供应商",key:"supplier_status"},{label:"验证",key:"verification_status"}])}</div>`:""}
+      ${flags.software?`<div class="card"><h2>软件模块</h2>${list((p.software_plan||{}).modules,[{label:"模块",key:"name"},{label:"职责",key:"responsibility"},{label:"API",key:"api_contract"},{label:"状态",key:"status"}])}</div>`:""}
+      ${flags.biological?`<div class="card"><h2>生物/质控边界</h2><p>${esc((p.biological_plan||{}).product_concept||"仅提供产品概念、法规问题、有资质合作方职能、安全控制和验证计划。")}</p><p class="muted">${((p.biological_plan||{}).regulatory_questions||[]).map(esc).join("<br>")}</p></div>`:""}
+      <div class="card">
+        <h2>验证计划</h2>
+        ${list(p.validation_plan,[{label:"领域",key:"area"},{label:"动作",key:"action"},{label:"责任角色",key:"owner_role"},{label:"状态",key:"status"}])}
+      </div>
+      <div class="card">
+        <h2>风险与下一步</h2>
+        ${list(p.risks,[{label:"风险",key:"risk"},{label:"级别",key:"severity"},{label:"缓解",key:"mitigation"},{label:"责任",key:"owner_role"}])}
+        <h2>下一步</h2>
+        ${list(p.next_actions,[{label:"责任",key:"owner_role"},{label:"动作",key:"action"},{label:"期限",key:"due"}])}
+        <p class="muted" style="margin-top:14px">${(p.limitations||[]).map(esc).join("<br>")}</p>
+      </div>`;
+    $("result").classList.remove("hidden");
+  }
+  document.querySelectorAll(".example").forEach(btn=>btn.addEventListener("click",()=>{ $("idea").value=btn.dataset.text; }));
+  $("generate").addEventListener("click",()=>{
+    const input=$("idea").value.trim();
+    if(input.length<4){ renderError("请先输入至少一句产品想法。"); return; }
+    if(blocked(input)){ renderError("该请求包含可直接造成伤害、违法操作或规避控制的意图，已阻断。请改为合规的产品概念、风险控制或验证计划。"); return; }
+    const selected=document.querySelector('input[name="kind"]:checked').value;
+    const kind=selected==="auto"?detect(input):selected;
+    $("generate").disabled=true; $("generate").textContent="生成中…";
+    setTimeout(()=>{
+      try{ render(kind,input); }catch(e){ renderError(e.message); }
+      finally{ $("generate").disabled=false; $("generate").textContent="生成造物方案"; }
+    },250);
+  });
+})();
+</script>
+</body>
+</html>
